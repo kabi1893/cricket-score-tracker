@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard: New Match Setup</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="flex-header">
+            <!-- Display welcome message -->
+            <h1 style="font-size: 1.8em;">Welcome, {{ username }}!</h1>
+            <div class="flex-gap-10">
+                <!-- NEW: Match History Button -->
+                <a href="{{ url_for('match_history') }}" class="header-button match-history-button">View Match History</a>
+                <a href="{{ url_for('logout') }}" class="header-button reset-button">Log Out</a>
+            </div>
+        </div>
+
+        <h2 class="sub-header">Start a New Match</h2>
+
+        <!-- Display flash messages (e.g., login success) -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div style="margin-bottom: 20px;">
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Match Setup Form -->
+        <form method="POST" class="match-setup-form">
+            
+            <div class="input-group">
+                <label for="team1">Team 1 Name:</label>
+                <!-- ADDED ID for JS targeting -->
+                <input type="text" name="team1" id="team1" placeholder="e.g., Eagles" required>
+            </div>
+
+            <div class="input-group">
+                <label for="team2">Team 2 Name:</label>
+                <!-- ADDED ID for JS targeting -->
+                <input type="text" name="team2" id="team2" placeholder="e.g., Falcons" required>
+            </div>
+
+            <div class="input-group">
+                <label for="total_overs">Total Overs:</label>
+                <input type="number" name="total_overs" id="total_overs" min="1" max="50" value="10" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="batting_team">Batting First:</label>
+                <select name="batting_team" id="batting_team" required>
+                    <option value="" disabled selected>Select Team Batting First</option>
+                    <!-- These options are dynamically updated by the script below -->
+                    <option id="batting_option_1" value="">Team 1</option>
+                    <option id="batting_option_2" value="">Team 2</option>
+                </select>
+            </div>
+
+            <div class="center-margin-20">
+                <button type="submit" class="header-button" style="padding: 12px 30px; font-size: 16px;">Start Scoring</button>
+            </div>
+
+        </form>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const team1Input = document.getElementById('team1');
+            const team2Input = document.getElementById('team2');
+            const option1 = document.getElementById('batting_option_1');
+            const option2 = document.getElementById('batting_option_2');
+
+            // Function to update the select options
+            function updateBattingOptions() {
+                // Read current input values, defaulting to placeholders if empty
+                const team1Name = team1Input.value.trim() || 'Team 1';
+                const team2Name = team2Input.value.trim() || 'Team 2';
+
+                // Update the text displayed to the user
+                option1.textContent = team1Name;
+                option2.textContent = team2Name;
+                
+                // Update the value sent to the server (crucial for Flask logic)
+                option1.value = team1Name;
+                option2.value = team2Name;
+            }
+
+            // Bind the update function to input events (runs whenever a key is pressed)
+            team1Input.addEventListener('input', updateBattingOptions);
+            team2Input.addEventListener('input', updateBattingOptions);
+            
+            // Run once on load in case the browser pre-filled the form
+            updateBattingOptions();
+        });
+    </script>
+</body>
+</html>

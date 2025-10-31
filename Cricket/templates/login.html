@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="login-container">
+            <h1 class="sub-header" style="margin-top: 0; margin-bottom: 30px;">Scorer Login</h1>
+
+            <!-- CHECK FOR ERROR VARIABLE (used by the route on POST failure) -->
+            {% if error %}
+            <!-- Using the new flash-error class to apply styling -->
+            <div class="flash-message flash-error">{{ error }}</div>
+            {% endif %}
+
+            <!-- CHECK FOR FLASHED MESSAGES (used by the route for successful registration/logout) -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <!-- category will be 'success' or 'info' -->
+                        <div class="flash-message flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST">
+                <div class="input-group">
+                    <label for="username">Username:</label>
+                    <input type="text" name="username" id="username" placeholder="Enter your username" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Password:</label>
+                    <input type="password" name="password" id="password" placeholder="Enter your password" required>
+                </div>
+
+                <div class="center-margin-20" style="margin-top: 40px;">
+                    <button type="submit" class="header-button" style="padding: 12px 30px; font-size: 16px;">Log In</button>
+                </div>
+            </form>
+            
+            <!-- Registration Link using new CSS class structure -->
+            <div class="auth-link-container">
+                Don't have an account? 
+                <a href="{{ url_for('register') }}" class="auth-link">Register here</a>
+            </div>
+            
+        </div>
+    </div>
+</body>
+</html>

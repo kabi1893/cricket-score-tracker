@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Registration</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="login-container">
+            <h1 class="sub-header" style="margin-top: 0; margin-bottom: 30px;">Scorer Registration</h1>
+
+            <!-- FLASH MESSAGES (for success/error from the /register route) -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <!-- Using the new flash-{{ category }} class for dynamic styling -->
+                        <div class="flash-message flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Registration Form -->
+            <form method="POST">
+                <div class="input-group">
+                    <label for="username">Username:</label>
+                    <input type="text" name="username" id="username" placeholder="Choose a username" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Password:</label>
+                    <input type="password" name="password" id="password" placeholder="Choose a password" required>
+                </div>
+                
+                <div class="center-margin-20" style="margin-top: 40px;">
+                    <button type="submit" class="header-button" style="padding: 12px 30px; font-size: 16px;">Register</button>
+                </div>
+            </form>
+            
+            <!-- Link back to Login Page using new CSS class structure -->
+            <div class="auth-link-container">
+                Already have an account? 
+                <a href="{{ url_for('login') }}" class="auth-link">Log In here</a>
+            </div>
+            
+        </div>
+    </div>
+</body>
+</html>

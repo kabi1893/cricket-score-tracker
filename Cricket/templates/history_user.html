@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Match History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+    <h1 class="sub-header">Archived Match History</h1>
+    
+    {% if matches %}
+        {% for match in matches %}
+        <div class="match-summary match-card">
+            <h2>{{ match.team1 }} vs {{ match.team2 }} ({{ match.total_overs }} Overs)</h2>
+            <p><strong>Result:</strong> {{ match.result_summary }}</p>
+            <p><small>Date: {{ match.match_date.strftime('%d-%b-%Y %H:%M') }}</small></p>
+            <p>
+                <a href="{{ url_for('match_detail', match_id=match.id) }}" class="header-button match-history-button" style="display: block; text-align: center; margin-top: 10px;">View Full Scorecard</a>
+            </p>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="center-margin-20">No recorded matches found in the history archive.</p>
+    {% endif %}
+    
+    <div class="center-margin-20" style="margin-top: 40px;">
+        <!-- FIXED: Changed link from 'scoreboard_readonly' to 'index' and updated label -->
+        <a href="{{ url_for('index') }}" class="header-button reset-button">Go to Admin Dashboard</a>
+    </div>
+</div>
+</body>
+</html>

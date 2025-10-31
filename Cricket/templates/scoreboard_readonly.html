@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Live Scoreboard - {{ team1 }} vs {{ team2 }}</title>
+    <!-- Auto-refresh every 5 seconds to provide a near real-time score -->
+    <meta http-equiv="refresh" content="5"> 
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container live-scoreboard">
+    <!-- ADDED VISUAL CONFIRMATION HEADER -->
+    <div class="sub-header view-only-header">LIVE SCOREBOARD</div>
+    
+    <div class="header">
+        <!-- Display match status and innings information -->
+        <span class="match-title">{{ team1 }} vs {{ team2 }}</span>
+        <span class="innings-info">
+            {% if target is not none %}2nd Inning{% else %}1st Inning{% endif %}
+        </span>
+    </div>
+    
+    <!-- Link to History -->
+    <div class="center-margin-20">
+        <a href="{{ url_for('history_user') }}" class="header-button match-history-button">View Match History</a>
+    </div>
+
+    <!-- Main Score Line -->
+    <div class="score-line main-score-line">
+        <span><strong>{{ batting_team }}:</strong> {{ runs or 0 }}/{{ wickets or 0 }} ({{ over_display }})</span>
+        <span><strong>CRR:</strong> {{ crr }}</span>
+    </div>
+
+    <!-- Target/Runs Needed Line (Visible only in 2nd Innings) -->
+    {% if runs_to_win is not none %}
+    <div class="score-line target-line">
+        <span>Target: {{ target }}</span> 
+        <span>Need: {{ runs_to_win }} runs</span>
+    </div>
+    {% endif %}
+
+    <div class="section-title">Batting</div>
+    <table class="stat-table">
+        <tr><th>Name</th><th>R(B)</th><th>4s</th><th>6s</th><th>SR</th></tr>
+        <tr>
+            <td>{{ batter1.name or 'N/A' }}</td>
+            <td>{{ batter1.runs or 0 }}({{ batter1.balls or 0 }})</td>
+            <td>{{ batter1.fours or 0 }}</td>
+            <td>{{ batter1.sixes or 0 }}</td>
+            <td>{{ '%.2f' % ((batter1.runs / batter1.balls)*100) if batter1.balls > 0 else '0.00' }}</td>
+        </tr>
+        <tr>
+            <td>{{ batter2.name or 'N/A' }}</td>
+            <td>{{ batter2.runs or 0 }}({{ batter2.balls or 0 }})</td>
+            <td>{{ batter2.fours or 0 }}</td>
+            <td>{{ batter2.sixes or 0 }}</td>
+            <td>{{ '%.2f' % ((batter2.runs / batter2.balls)*100) if batter2.balls > 0 else '0.00' }}</td>
+        </tr>
+    </table>
+    
+    <div class="section-title">Bowler</div>
+    <table class="stat-table">
+        <tr><th>Name</th><th>O</th><th>R</th><th>W</th><th>NB</th><th>WD</th><th>ECO</th></tr>
+        <tr>
+            <td>{{ bowler.name or 'N/A' }}</td>
+            <td>{{ bowler.balls // 6 }}.{{ bowler.balls % 6 }}</td>
+            <td>{{ bowler.runs or 0 }}</td>
+            <td>{{ bowler.wickets or 0 }}</td>
+            <td>{{ bowler.nb or 0 }}</td>
+            <td>{{ bowler.wd or 0 }}</td>
+            <td>{{ '%.2f' % ((bowler.runs / (bowler.balls / 6)) if bowler.balls > 0 else 0) }}</td>
+        </tr>
+    </table>
+    
+    <div class="extras">Extras: {{ extras or 0 }}</div>
+    <div class="recent-overs">Recent: {{ recent_overs | join(' ') }}</div>
+    
+    {% if match_over %}
+        <div class="sub-header result-summary">Match Over!</div>
+        <div class="section-title result-text">{{ result }}</div>
+    {% endif %}
+</div>
+</body>
+</html>

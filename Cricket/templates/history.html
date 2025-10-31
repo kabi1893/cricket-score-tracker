@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ username }}'s Match History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="flex-header">
+            <h1 style="font-size: 1.5em;">{{ username }}'s Match History</h1>
+            <div class="flex-gap-10">
+                <!-- Changed 'Back to Setup' to 'Go to Admin Dashboard' for clarity -->
+                <a href="{{ url_for('index') }}" class="header-button match-history-button">Go to Admin Dashboard</a>
+                <a href="{{ url_for('logout') }}" class="header-button reset-button">Log Out</a>
+            </div>
+        </div>
+        
+        {% if matches %}
+            {% for match in matches %}
+            <div class="match-summary match-card">
+                <h2>{{ match.team1 }} vs {{ match.team2 }} ({{ match.total_overs }} Overs)</h2>
+                <p><strong>Result:</strong> {{ match.result_summary }}</p>
+                <p><small>Date: {{ match.match_date.strftime('%d-%b-%Y %H:%M') }}</small></p>
+                <p>
+                    <a href="{{ url_for('match_detail', match_id=match.id) }}" class="header-button match-history-button" style="display: block; text-align: center; margin-top: 10px;">View Full Scorecard</a>
+                </p>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="center-margin-20">No recorded matches found for this account.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

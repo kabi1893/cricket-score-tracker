@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<title>Match Scorecard</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+.scorecard-section {
+border: 1px solid #ddd;
+padding: 15px;
+margin-bottom: 20px;
+border-radius: 8px;
+background-color: #fff;
+}
+.scorecard-section h2 {
+border-bottom: 2px solid #4CAF50;
+padding-bottom: 5px;
+color: #4CAF50;
+margin-top: 0;
+}
+.stat-table {
+width: 100%;
+border-collapse: collapse;
+margin-bottom: 10px;
+}
+.stat-table th, .stat-table td {
+border: 1px solid #f0f0f0;
+padding: 8px;
+text-align: left;
+}
+.stat-table th {
+background-color: #f2f2f2;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<a href="{{ url_for('match_history') }}" class="header-button" style="background-color: #555;">&larr; Back to History</a>
+<h1 style="text-align: center;">{{ match.team1 }} vs {{ match.team2 }}</h1>
+<h2 style="text-align: center; color: #d9534f;">{{ match.result_summary }}</h2>
+
+    {% for inning_id, data in stats.items() %}
+        <div class="scorecard-section">
+            <h2>{{ data.innings.batting_team }} Innings</h2>
+            <p>
+                <strong>Score:</strong> {{ data.innings.runs }}/{{ data.innings.wickets }} 
+                ({{ (data.innings.balls // 6) }}.{{ data.innings.balls % 6 }} Overs)
+            </p>
+            
+            <h3 style="margin-top: 15px;">Batting Scorecard</h3>
+            <table class="stat-table">
+                <tr><th>Name</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>
+                {% for batter in data.batters %}
+                <tr>
+                    <td>{{ batter.player_name }}</td>
+                    <td>{{ batter.bat_runs }}</td>
+                    <td>{{ batter.bat_balls }}</td>
+                    <td>{{ batter.fours }}</td>
+                    <td>{{ batter.sixes }}</td>
+                    <td>{{ '%.2f' % ((batter.bat_runs / batter.bat_balls)*100) if batter.bat_balls > 0 else '0.00' }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+            
+            <h3 style="margin-top: 20px;">Bowling Analysis</h3>
+            <table class="stat-table">
+                <tr><th>Name</th><th>O</th><th>R</th><th>W</th></tr>
+                {% for bowler in data.bowlers %}
+                <tr>
+                    <td>{{ bowler.player_name }}</td>
+                    <td>{{ bowler.bowl_balls // 6 }}.{{ bowler.bowl_balls % 6 }}</td>
+                    <td>{{ bowler.bowl_runs }}</td>
+                    <td>{{ bowler.bowl_wickets }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    {% endfor %}
+    
+</div>
+
+</body>
+</html>

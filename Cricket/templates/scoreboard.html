@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Scoreboard</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+<!-- Header with QR Code, Undo, End Innings, and New Match buttons -->
+<div class="header flex-header">
+
+<!-- Left side: QR Code and Admin Info -->
+
+<div style="display: flex; align-items: center; gap: 15px;">
+<!-- QR Code for View-Only Scoreboard -->
+<div class="qr-container">
+<!-- CRUCIAL FIX: _external=True ensures the full URL (including IP/port) is generated for the mobile device -->
+<img src="{{ qrcode(url_for('scoreboard_readonly', _external=True)) }}" alt="Scoreboard QR Code" width="80" height="80">
+<p class="qr-text">Live Score QR</p>
+</div>
+<div>
+<h3 style="font-size: 1.2em;">{{ session['team1'] }} vs {{ session['team2'] }}</h3>
+<p>{{ session.get('username') }}'s Match - {% if session.get('first_innings_over') %}2nd{% else %}1st{% endif %} Inning</p>
+</div>
+</div>
+
+<div class="flex-gap-10">
+
+<!-- Log Out Button -->
+
+<a href="{{ url_for('logout') }}" class="header-button reset-button">Log Out</a>
+
+<!-- MATCH HISTORY BUTTON -->
+
+<a href="{{ url_for('match_history') }}" class="header-button match-history-button">Match History</a>
+
+<!-- New Match Button (Resets the session) -->
+
+<form method="POST" action="{{ url_for('reset_match') }}" class="inline-form">
+<button type="submit" class="header-button reset-button">New Match</button>
+</form>
+<!-- Undo Button Logic -->
+<form method="POST" action="{{ url_for('undo') }}" class="inline-form">
+<button type="submit" {% if not can_undo %}disabled{% endif %} class="header-button undo-button">Undo</button>
+</form>
+<!-- End Innings Button Logic -->
+{% if show_end_innings %}
+<form method="POST" class="inline-form">
+<button name="end_innings" class="header-button">End Innings</button>
+</form>
+{% else %}
+<button disabled class="header-button">End Innings</button>
+{% endif %}
+</div>
+</div>
+
+<div class="sub-header"> Cricket Score Tracker</div>
+
+<!-- Main Score Line -->
+<!-- FIXED: Using session['batting_team'] instead of session['team1'] -->
+<div class="score-line">
+<span><strong>{{ session['batting_team'] }}:</strong> {{ runs }}/{{ wickets }} ({{ over_display }})</span>
+<span><strong>CRR:</strong> {{ crr }}</span>
+</div>
+
+<!-- Target/Runs Needed Line (Only visible in 2nd Innings) -->
+
+{% if runs_to_win is not none %}
+
+<div class="score-line target-line">
+<span>Target: {{ target }}</span>
+<span>Need: {{ runs_to_win }} runs</span>
+</div>
+{% endif %}
+
+<!-- Initial Batter Name Form -->
+
+{% if show_batter_name_form %}
+
+<form method="POST">
+<div class="center-margin-20">
+<input type="text" name="batter1_name" placeholder="Enter Batter 1 Name" required>
+<input type="text" name="batter2_name" placeholder="Enter Batter 2 Name" required>
+<button type="submit" class="header-button">Set Batters</button>
+</div>
+</form>
+{% endif %}
+
+<div class="section-title">Batting</div>
+<table class="stat-table">
+<tr><th></th><th>Name</th><th>R(B)</th><th>4s</th><th>6s</th><th>SR</th></tr>
+<tr>
+<td><input type="radio" {% if striker == 'batter1' %}checked{% endif %}></td>
+<td>{{ batter1.name }}</td>
+<td>{{ batter1.runs }}({{ batter1.balls }})</td>
+<td>{{ batter1.fours }}</td>
+<td>{{ batter1.sixes }}</td>
+<td>{{ '%.2f' % ((batter1.runs / batter1.balls)*100) if batter1.balls > 0 else '0.00' }}</td>
+</tr>
+<tr>
+<td><input type="radio" {% if striker == 'batter2' %}checked{% endif %}></td>
+<td>{{ batter2.name }}</td>
+<td>{{ batter2.runs }}({{ batter2.balls }})</td>
+<td>{{ batter2.fours }}</td>
+<td>{{ batter2.sixes }}</td>
+<td>{{ '%.2f' % ((batter2.runs / batter2.balls)*100) if batter2.balls > 0 else '0.00' }}</td>
+</tr>
+</table>
+
+<!-- WICKET SELECTION FORM (Displayed after 'W' is clicked) -->
+
+{% if wicket_pending %}
+
+<form method="POST" class="wicket-selection-form">
+<div class="section-title">Which Batter is Out?</div>
+<div class="flex-gap-10 center-margin-20">
+<button name="wicket_selection" value="out" type="submit" formaction="{{ url_for('scoreboard') }}" class="header-button reset-button">
+{{ batter1.name }} (Striker)
+<input type="hidden" name="batter_out" value="batter1">
+</button>
+<button name="wicket_selection" value="out" type="submit" formaction="{{ url_for('scoreboard') }}" class="header-button reset-button">
+{{ batter2.name }} (Non-Striker)
+<input type="hidden" name="batter_out" value="batter2">
+</button>
+</div>
+</form>
+{% endif %}
+<!-- END WICKET SELECTION FORM -->
+
+<div class="section-title">Bowler</div>
+<table class="stat-table">
+<tr><th>Name</th><th>O</th><th>R</th><th>W</th><th>NB</th><th>WD</th><th>ECO</th></tr>
+<tr>
+<td>{{ bowler.name }}</td>
+<td>{{ bowler.balls // 6 }}.{{ bowler.balls % 6 }}</td>
+<td>{{ bowler.runs }}</td>
+<td>{{ bowler.wickets }}</td>
+<td>{{ bowler.nb }}</td>
+<td>{{ bowler.wd }}</td>
+<td>{{ '%.2f' % ((bowler.runs / (bowler.balls / 6)) if bowler.balls > 0 else 0) }}</td>
+</tr>
+</table>
+
+<!-- New Batter Form (Enabled when awaiting_new_batter is true) -->
+
+{% if awaiting_new_batter %}
+
+<form method="POST" class="mt-15 flex-gap-10 center-margin-20">
+<input type="text" name="new_batter" placeholder="Enter new batsman name" required>
+<button type="submit" class="header-button">Add</button>
+</form>
+{% endif %}
+
+<!-- New Bowler Form -->
+
+{% if show_bowler_name_form %}
+
+<form method="POST" class="mt-15 flex-gap-10 center-margin-20">
+<input type="text" name="new_bowler" placeholder="Enter new bowler name" required>
+<button type="submit" class="header-button">Set Bowler</button>
+</form>
+{% endif %}
+
+<!-- Scoring Buttons (Hidden if awaiting new batter/bowler or match over) -->
+
+{% if show_run_buttons %}
+
+<form method="POST">
+<div class="buttons score-buttons">
+<button name="event" value="0" class="score-button zero-run">0</button>
+<button name="event" value="1" class="score-button single-run">1</button>
+<button name="event" value="2" class="score-button double-run">2</button>
+<button name="event" value="3" class="score-button triple-run">3</button>
+<button name="event" value="4" class="score-button boundary-run">4</button>
+<button name="event" value="6" class="score-button boundary-run">6</button>
+<button name="event" value="WD" class="score-button extra-run">wd</button>
+<button name="event" value="NB" class="score-button extra-run">nb</button>
+<button name="event" value="W" class="score-button wicket-event">W</button>
+</div>
+</form>
+{% endif %}
+
+<!-- Match Result Display -->
+
+{% if match_over and show_result %}
+
+<div class="sub-header result-summary">Match Over!</div>
+<div class="section-title result-text">{{ result }}</div>
+{% elif match_over %}
+<div class="sub-header">Innings Complete!</div>
+{% endif %}
+
+<div class="extras">Extras: {{ extras }}</div>
+<div class="recent-overs">Recent: {{ recent_overs | join(' ') }}</div>
+</div>
+</body>
+</html>

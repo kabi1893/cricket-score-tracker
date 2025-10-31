@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>No Match Active</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+    <div class="sub-header">No Match is Currently Active</div>
+    <p class="center-margin-20">Please wait for the administrator to start a new game.</p>
+    
+    <div class="section-title" style="margin-top: 30px;">Match History</div>
+    
+    {% if matches %}
+        {% for match in matches %}
+        <div class="match-summary match-card">
+            <h2>{{ match.team1 }} vs {{ match.team2 }}</h2>
+            <p><strong>Result:</strong> {{ match.result_summary }}</p>
+            <p><small>Date: {{ match.match_date.strftime('%d-%b-%Y %H:%M') }}</small></p>
+            <p>
+                <a href="{{ url_for('match_detail', match_id=match.id) }}" class="header-button match-history-button" style="display: block; text-align: center; margin-top: 10px;">View Full Scorecard</a>
+            </p>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="center-margin-20">No recorded matches found.</p>
+    {% endif %}
+</div>
+</body>
+</html>
